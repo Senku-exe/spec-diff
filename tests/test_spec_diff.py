@@ -124,6 +124,14 @@ class TestSpecDiff(unittest.TestCase):
         self.assertEqual(len(lines), 2)
         self.assertEqual(json.loads(lines[0])["wavelength_nm"], "400")
 
+    def test_tail_command(self) -> None:
+        out = io.StringIO()
+        with redirect_stdout(out):
+            self.assertEqual(main(["tail", str(EXAMPLES / "baseline.csv"), "-n", "2"]), 0)
+        lines = out.getvalue().strip().splitlines()
+        self.assertEqual(len(lines), 2)
+        self.assertEqual(json.loads(lines[-1])["wavelength_nm"], "550")
+
 
 if __name__ == "__main__":
     unittest.main()

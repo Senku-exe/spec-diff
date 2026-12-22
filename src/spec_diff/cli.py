@@ -51,6 +51,11 @@ def build_parser() -> argparse.ArgumentParser:
     head_p.add_argument("dataset", help="Path to CSV/TSV file.")
     head_p.add_argument("-n", "--rows", type=int, default=5, help="Number of leading rows.")
     head_p.add_argument("--delimiter", default=None, help="Explicit column delimiter override.")
+
+    tail_p = sub.add_parser("tail", help="Print the last N rows of a CSV/TSV dataset as JSON lines.")
+    tail_p.add_argument("dataset", help="Path to CSV/TSV file.")
+    tail_p.add_argument("-n", "--rows", type=int, default=5, help="Number of trailing rows.")
+    tail_p.add_argument("--delimiter", default=None, help="Explicit column delimiter override.")
     return parser
 
 
@@ -145,6 +150,13 @@ def main(argv: Sequence[str] | None = None) -> int:
             _, rows = load_table(args.dataset, delimiter=args.delimiter)
             n = max(0, args.rows)
             for row in rows[:n]:
+                print(json.dumps(row, sort_keys=True))
+            return 0
+
+        if args.command == "tail":
+            _, rows = load_table(args.dataset, delimiter=args.delimiter)
+            n = max(0, args.rows)
+            for row in (rows[-n:] if n else []):
                 print(json.dumps(row, sort_keys=True))
             return 0
     except DiffError as exc:
