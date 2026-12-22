@@ -2,6 +2,14 @@
 
 All notable changes to **spec-diff** are documented in this file.
 
+## [0.3.0] - 2026-12-22
+
+### Added
+- `spec-diff stats <dataset>` for per-column numeric summary stats.
+- Repeatable `--ignore-column` filter on `compare`.
+- `--key <col>` row alignment before comparing out-of-order CSV/TSV files.
+- `CONTRIBUTING.md`, `SECURITY.md`, and SPDX `pyproject.toml` metadata.
+
 ## [0.2.0] - 2026-12-22
 
 ### Added
