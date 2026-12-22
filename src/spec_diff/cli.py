@@ -29,6 +29,10 @@ def build_parser() -> argparse.ArgumentParser:
     sch_p.add_argument("baseline", help="Path to baseline CSV/TSV file.")
     sch_p.add_argument("candidate", help="Path to candidate CSV/TSV file.")
     sch_p.add_argument("--delimiter", default=None, help="Explicit column delimiter override.")
+
+    st_p = sub.add_parser("stats", help="Print numeric summary stats (count, min, max, mean) per column.")
+    st_p.add_argument("dataset", help="Path to CSV/TSV file.")
+    st_p.add_argument("--delimiter", default=None, help="Explicit column delimiter override.")
     return parser
 
 
@@ -60,6 +64,24 @@ def main(argv: Sequence[str] | None = None) -> int:
             for col in added:
                 print(f"+ {col} (added)")
             return 1
+
+        if args.command == "stats":
+            cols, rows = load_table(args.dataset, delimiter=args.delimiter)
+            print(f"spec-diff stats: {args.dataset} ({len(rows)} rows, {len(cols)} columns)")
+            for col in cols:
+                vals = []
+                for row in rows:
+                    try:
+                        vals.append(float((row.get(col) or "").strip()))
+                    except ValueError:
+                        vals = []
+                        break
+                if vals:
+                    mean = sum(vals) / len(vals)
+                    print(f"  {col}: n={len(vals)} min={min(vals):.6g} max={max(vals):.6g} mean={mean:.6g}")
+                else:
+                    print(f"  {col}: non-numeric ({len(rows)} rows)")
+            return 0
     except DiffError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
