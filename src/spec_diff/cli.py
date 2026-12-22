@@ -46,6 +46,11 @@ def build_parser() -> argparse.ArgumentParser:
     col_p = sub.add_parser("columns", help="List column names in a CSV/TSV dataset.")
     col_p.add_argument("dataset", help="Path to CSV/TSV file.")
     col_p.add_argument("--delimiter", default=None, help="Explicit column delimiter override.")
+
+    head_p = sub.add_parser("head", help="Print the first N rows of a CSV/TSV dataset as JSON lines.")
+    head_p.add_argument("dataset", help="Path to CSV/TSV file.")
+    head_p.add_argument("-n", "--rows", type=int, default=5, help="Number of leading rows.")
+    head_p.add_argument("--delimiter", default=None, help="Explicit column delimiter override.")
     return parser
 
 
@@ -134,6 +139,13 @@ def main(argv: Sequence[str] | None = None) -> int:
             cols, _ = load_table(args.dataset, delimiter=args.delimiter)
             for col in cols:
                 print(col)
+            return 0
+
+        if args.command == "head":
+            _, rows = load_table(args.dataset, delimiter=args.delimiter)
+            n = max(0, args.rows)
+            for row in rows[:n]:
+                print(json.dumps(row, sort_keys=True))
             return 0
     except DiffError as exc:
         print(f"error: {exc}", file=sys.stderr)
