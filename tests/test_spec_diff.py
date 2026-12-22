@@ -132,6 +132,12 @@ class TestSpecDiff(unittest.TestCase):
         self.assertEqual(len(lines), 2)
         self.assertEqual(json.loads(lines[-1])["wavelength_nm"], "550")
 
+    def test_count_unique_command(self) -> None:
+        out = io.StringIO()
+        with redirect_stdout(out):
+            self.assertEqual(main(["count-unique", str(EXAMPLES / "baseline.csv"), "label"]), 0)
+        self.assertEqual(out.getvalue().strip(), "4")
+
 
 if __name__ == "__main__":
     unittest.main()
