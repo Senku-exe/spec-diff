@@ -56,6 +56,11 @@ def build_parser() -> argparse.ArgumentParser:
     tail_p.add_argument("dataset", help="Path to CSV/TSV file.")
     tail_p.add_argument("-n", "--rows", type=int, default=5, help="Number of trailing rows.")
     tail_p.add_argument("--delimiter", default=None, help="Explicit column delimiter override.")
+
+    uniq_p = sub.add_parser("count-unique", help="Count unique values in a column.")
+    uniq_p.add_argument("dataset", help="Path to CSV/TSV file.")
+    uniq_p.add_argument("column", help="Column name to count unique values for.")
+    uniq_p.add_argument("--delimiter", default=None, help="Explicit column delimiter override.")
     return parser
 
 
@@ -158,6 +163,13 @@ def main(argv: Sequence[str] | None = None) -> int:
             n = max(0, args.rows)
             for row in (rows[-n:] if n else []):
                 print(json.dumps(row, sort_keys=True))
+            return 0
+
+        if args.command == "count-unique":
+            cols, rows = load_table(args.dataset, delimiter=args.delimiter)
+            if args.column not in cols:
+                raise DiffError(f"Column {args.column!r} not found.")
+            print(len({r.get(args.column, "") for r in rows}))
             return 0
     except DiffError as exc:
         print(f"error: {exc}", file=sys.stderr)
