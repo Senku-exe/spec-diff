@@ -2,6 +2,12 @@
 
 All notable changes to **spec-diff** are documented in this file.
 
+## [0.5.0] - 2026-12-23
+
+### Added
+- `columns`, `head`, `tail`, `count-unique`, `has-column`, `col-count`, and `sample` subcommands.
+- `--format json` on `columns`, plus `--version` flag.
+
 ## [0.4.0] - 2026-12-22
 
 ### Added
