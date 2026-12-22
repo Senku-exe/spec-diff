@@ -32,6 +32,7 @@ def build_parser() -> argparse.ArgumentParser:
     sch_p.add_argument("baseline", help="Path to baseline CSV/TSV file.")
     sch_p.add_argument("candidate", help="Path to candidate CSV/TSV file.")
     sch_p.add_argument("--delimiter", default=None, help="Explicit column delimiter override.")
+    sch_p.add_argument("--format", choices=("text", "json"), default="text", help="Output format.")
 
     st_p = sub.add_parser("stats", help="Print numeric summary stats (count, min, max, mean) per column.")
     st_p.add_argument("dataset", help="Path to CSV/TSV file.")
@@ -70,12 +71,18 @@ def main(argv: Sequence[str] | None = None) -> int:
             added = sorted(set(c_cols) - set(b_cols))
             removed = sorted(set(b_cols) - set(c_cols))
             if not added and not removed:
-                print(f"OK: schema matches ({len(b_cols)} columns).")
+                if args.format == "json":
+                    print(json.dumps({"match": True, "added": [], "removed": [], "columns": len(b_cols)}, indent=2))
+                else:
+                    print(f"OK: schema matches ({len(b_cols)} columns).")
                 return 0
-            for col in removed:
-                print(f"- {col} (removed)")
-            for col in added:
-                print(f"+ {col} (added)")
+            if args.format == "json":
+                print(json.dumps({"match": False, "added": added, "removed": removed}, indent=2))
+            else:
+                for col in removed:
+                    print(f"- {col} (removed)")
+                for col in added:
+                    print(f"+ {col} (added)")
             return 1
 
         if args.command == "stats":
