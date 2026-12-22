@@ -115,6 +115,10 @@ class TestSpecDiff(unittest.TestCase):
         with redirect_stdout(out):
             self.assertEqual(main(["columns", str(EXAMPLES / "baseline.csv")]), 0)
         self.assertEqual(out.getvalue().strip().splitlines(), ["wavelength_nm", "intensity", "label"])
+        out_j = io.StringIO()
+        with redirect_stdout(out_j):
+            self.assertEqual(main(["columns", str(EXAMPLES / "baseline.csv"), "--format", "json"]), 0)
+        self.assertEqual(json.loads(out_j.getvalue()), ["wavelength_nm", "intensity", "label"])
 
     def test_head_command(self) -> None:
         out = io.StringIO()

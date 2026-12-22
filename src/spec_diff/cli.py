@@ -46,6 +46,7 @@ def build_parser() -> argparse.ArgumentParser:
     col_p = sub.add_parser("columns", help="List column names in a CSV/TSV dataset.")
     col_p.add_argument("dataset", help="Path to CSV/TSV file.")
     col_p.add_argument("--delimiter", default=None, help="Explicit column delimiter override.")
+    col_p.add_argument("--format", choices=("text", "json"), default="text", help="Output format.")
 
     head_p = sub.add_parser("head", help="Print the first N rows of a CSV/TSV dataset as JSON lines.")
     head_p.add_argument("dataset", help="Path to CSV/TSV file.")
@@ -147,8 +148,11 @@ def main(argv: Sequence[str] | None = None) -> int:
 
         if args.command == "columns":
             cols, _ = load_table(args.dataset, delimiter=args.delimiter)
-            for col in cols:
-                print(col)
+            if args.format == "json":
+                print(json.dumps(cols, indent=2))
+            else:
+                for col in cols:
+                    print(col)
             return 0
 
         if args.command == "head":
