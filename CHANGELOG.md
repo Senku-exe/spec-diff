@@ -2,6 +2,12 @@
 
 All notable changes to **spec-diff** are documented in this file.
 
+## [0.4.0] - 2026-12-22
+
+### Added
+- `--format json` output on `stats` and `schema`.
+- `spec-diff row-count <dataset>` command.
+
 ## [0.3.0] - 2026-12-22
 
 ### Added
