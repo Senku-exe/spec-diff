@@ -58,6 +58,13 @@ class TestSpecDiff(unittest.TestCase):
             self.assertEqual(main(["schema", str(EXAMPLES / "baseline.csv"), str(EXAMPLES / "drifted.csv")]), 0)
         self.assertIn("schema matches", out.getvalue())
 
+    def test_stats_command(self) -> None:
+        out = io.StringIO()
+        with redirect_stdout(out):
+            self.assertEqual(main(["stats", str(EXAMPLES / "baseline.csv")]), 0)
+        self.assertIn("intensity: n=4", out.getvalue())
+        self.assertIn("label: non-numeric", out.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()
