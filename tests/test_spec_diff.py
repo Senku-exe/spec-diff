@@ -65,6 +65,21 @@ class TestSpecDiff(unittest.TestCase):
         self.assertIn("intensity: n=4", out.getvalue())
         self.assertIn("label: non-numeric", out.getvalue())
 
+    def test_ignore_column_flag(self) -> None:
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(
+                main(
+                    [
+                        "compare",
+                        str(EXAMPLES / "baseline.csv"),
+                        str(EXAMPLES / "drifted.csv"),
+                        "--ignore-column",
+                        "intensity",
+                    ]
+                ),
+                0,
+            )
+
 
 if __name__ == "__main__":
     unittest.main()
