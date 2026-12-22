@@ -110,6 +110,12 @@ class TestSpecDiff(unittest.TestCase):
             self.assertEqual(main(["row-count", str(EXAMPLES / "baseline.csv")]), 0)
         self.assertEqual(out.getvalue().strip(), "4")
 
+    def test_columns_command(self) -> None:
+        out = io.StringIO()
+        with redirect_stdout(out):
+            self.assertEqual(main(["columns", str(EXAMPLES / "baseline.csv")]), 0)
+        self.assertEqual(out.getvalue().strip().splitlines(), ["wavelength_nm", "intensity", "label"])
+
 
 if __name__ == "__main__":
     unittest.main()
