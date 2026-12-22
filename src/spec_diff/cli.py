@@ -38,6 +38,10 @@ def build_parser() -> argparse.ArgumentParser:
     st_p.add_argument("dataset", help="Path to CSV/TSV file.")
     st_p.add_argument("--delimiter", default=None, help="Explicit column delimiter override.")
     st_p.add_argument("--format", choices=("text", "json"), default="text", help="Output format.")
+
+    rc_p = sub.add_parser("row-count", help="Print the number of data rows in a CSV/TSV dataset.")
+    rc_p.add_argument("dataset", help="Path to CSV/TSV file.")
+    rc_p.add_argument("--delimiter", default=None, help="Explicit column delimiter override.")
     return parser
 
 
@@ -115,6 +119,11 @@ def main(argv: Sequence[str] | None = None) -> int:
                         print(f"  {col}: n={info['count']} min={info['min']:.6g} max={info['max']:.6g} mean={info['mean']:.6g}")  # type: ignore[index]
                     else:
                         print(f"  {col}: non-numeric ({info['count']} rows)")  # type: ignore[index]
+            return 0
+
+        if args.command == "row-count":
+            _, rows = load_table(args.dataset, delimiter=args.delimiter)
+            print(len(rows))
             return 0
     except DiffError as exc:
         print(f"error: {exc}", file=sys.stderr)

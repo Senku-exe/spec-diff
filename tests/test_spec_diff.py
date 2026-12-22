@@ -104,6 +104,12 @@ class TestSpecDiff(unittest.TestCase):
                     0,
                 )
 
+    def test_row_count_command(self) -> None:
+        out = io.StringIO()
+        with redirect_stdout(out):
+            self.assertEqual(main(["row-count", str(EXAMPLES / "baseline.csv")]), 0)
+        self.assertEqual(out.getvalue().strip(), "4")
+
 
 if __name__ == "__main__":
     unittest.main()
