@@ -24,6 +24,11 @@ def build_parser() -> argparse.ArgumentParser:
     cmp_p.add_argument("--rtol", type=float, default=1e-5, help="Relative numeric tolerance (default: 1e-5).")
     cmp_p.add_argument("--delimiter", default=None, help="Explicit column delimiter override.")
     cmp_p.add_argument("--format", choices=("table", "markdown", "json"), default="table", help="Output format.")
+
+    sch_p = sub.add_parser("schema", help="Compare only column headers (schema drift) between two datasets.")
+    sch_p.add_argument("baseline", help="Path to baseline CSV/TSV file.")
+    sch_p.add_argument("candidate", help="Path to candidate CSV/TSV file.")
+    sch_p.add_argument("--delimiter", default=None, help="Explicit column delimiter override.")
     return parser
 
 
@@ -41,6 +46,20 @@ def main(argv: Sequence[str] | None = None) -> int:
             else:
                 print(format_table(report))
             return 1 if report.drifted else 0
+
+        if args.command == "schema":
+            b_cols, _ = load_table(args.baseline, delimiter=args.delimiter)
+            c_cols, _ = load_table(args.candidate, delimiter=args.delimiter)
+            added = sorted(set(c_cols) - set(b_cols))
+            removed = sorted(set(b_cols) - set(c_cols))
+            if not added and not removed:
+                print(f"OK: schema matches ({len(b_cols)} columns).")
+                return 0
+            for col in removed:
+                print(f"- {col} (removed)")
+            for col in added:
+                print(f"+ {col} (added)")
+            return 1
     except DiffError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
