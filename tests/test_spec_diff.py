@@ -64,6 +64,11 @@ class TestSpecDiff(unittest.TestCase):
             self.assertEqual(main(["stats", str(EXAMPLES / "baseline.csv")]), 0)
         self.assertIn("intensity: n=4", out.getvalue())
         self.assertIn("label: non-numeric", out.getvalue())
+        out_j = io.StringIO()
+        with redirect_stdout(out_j):
+            self.assertEqual(main(["stats", str(EXAMPLES / "baseline.csv"), "--format", "json"]), 0)
+        data = json.loads(out_j.getvalue())
+        self.assertTrue(data["columns"]["intensity"]["numeric"])
 
     def test_ignore_column_flag(self) -> None:
         with redirect_stdout(io.StringIO()):

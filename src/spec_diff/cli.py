@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from typing import Sequence
 
@@ -35,6 +36,7 @@ def build_parser() -> argparse.ArgumentParser:
     st_p = sub.add_parser("stats", help="Print numeric summary stats (count, min, max, mean) per column.")
     st_p.add_argument("dataset", help="Path to CSV/TSV file.")
     st_p.add_argument("--delimiter", default=None, help="Explicit column delimiter override.")
+    st_p.add_argument("--format", choices=("text", "json"), default="text", help="Output format.")
     return parser
 
 
@@ -78,7 +80,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
         if args.command == "stats":
             cols, rows = load_table(args.dataset, delimiter=args.delimiter)
-            print(f"spec-diff stats: {args.dataset} ({len(rows)} rows, {len(cols)} columns)")
+            col_stats: dict[str, object] = {}
             for col in cols:
                 vals = []
                 for row in rows:
@@ -88,10 +90,24 @@ def main(argv: Sequence[str] | None = None) -> int:
                         vals = []
                         break
                 if vals:
-                    mean = sum(vals) / len(vals)
-                    print(f"  {col}: n={len(vals)} min={min(vals):.6g} max={max(vals):.6g} mean={mean:.6g}")
+                    col_stats[col] = {
+                        "numeric": True,
+                        "count": len(vals),
+                        "min": min(vals),
+                        "max": max(vals),
+                        "mean": sum(vals) / len(vals),
+                    }
                 else:
-                    print(f"  {col}: non-numeric ({len(rows)} rows)")
+                    col_stats[col] = {"numeric": False, "count": len(rows)}
+            if args.format == "json":
+                print(json.dumps({"dataset": args.dataset, "rows": len(rows), "columns": col_stats}, indent=2, sort_keys=True))
+            else:
+                print(f"spec-diff stats: {args.dataset} ({len(rows)} rows, {len(cols)} columns)")
+                for col, info in col_stats.items():
+                    if info["numeric"]:  # type: ignore[index]
+                        print(f"  {col}: n={info['count']} min={info['min']:.6g} max={info['max']:.6g} mean={info['mean']:.6g}")  # type: ignore[index]
+                    else:
+                        print(f"  {col}: non-numeric ({info['count']} rows)")  # type: ignore[index]
             return 0
     except DiffError as exc:
         print(f"error: {exc}", file=sys.stderr)
