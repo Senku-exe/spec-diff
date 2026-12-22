@@ -42,6 +42,10 @@ def build_parser() -> argparse.ArgumentParser:
     rc_p = sub.add_parser("row-count", help="Print the number of data rows in a CSV/TSV dataset.")
     rc_p.add_argument("dataset", help="Path to CSV/TSV file.")
     rc_p.add_argument("--delimiter", default=None, help="Explicit column delimiter override.")
+
+    col_p = sub.add_parser("columns", help="List column names in a CSV/TSV dataset.")
+    col_p.add_argument("dataset", help="Path to CSV/TSV file.")
+    col_p.add_argument("--delimiter", default=None, help="Explicit column delimiter override.")
     return parser
 
 
@@ -124,6 +128,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.command == "row-count":
             _, rows = load_table(args.dataset, delimiter=args.delimiter)
             print(len(rows))
+            return 0
+
+        if args.command == "columns":
+            cols, _ = load_table(args.dataset, delimiter=args.delimiter)
+            for col in cols:
+                print(col)
             return 0
     except DiffError as exc:
         print(f"error: {exc}", file=sys.stderr)
