@@ -1,0 +1,47 @@
+"""Command-line interface for spec-diff."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from typing import Sequence
+
+from .core import DiffError, compare_tables, load_table
+from .formatters import format_json, format_markdown, format_table
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="spec-diff",
+        description="Zero-dependency deterministic CSV/TSV scientific dataset diff & drift checker.",
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    cmp_p = sub.add_parser("compare", help="Compare baseline and candidate CSV/TSV files.")
+    cmp_p.add_argument("baseline", help="Path to baseline CSV/TSV file.")
+    cmp_p.add_argument("candidate", help="Path to candidate CSV/TSV file.")
+    cmp_p.add_argument("--atol", type=float, default=1e-6, help="Absolute numeric tolerance (default: 1e-6).")
+    cmp_p.add_argument("--rtol", type=float, default=1e-5, help="Relative numeric tolerance (default: 1e-5).")
+    cmp_p.add_argument("--delimiter", default=None, help="Explicit column delimiter override.")
+    cmp_p.add_argument("--format", choices=("table", "markdown", "json"), default="table", help="Output format.")
+    return parser
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    try:
+        if args.command == "compare":
+            b_cols, b_rows = load_table(args.baseline, delimiter=args.delimiter)
+            c_cols, c_rows = load_table(args.candidate, delimiter=args.delimiter)
+            report = compare_tables(b_cols, b_rows, c_cols, c_rows, atol=args.atol, rtol=args.rtol)
+            if args.format == "markdown":
+                print(format_markdown(report))
+            elif args.format == "json":
+                print(format_json(report))
+            else:
+                print(format_table(report))
+            return 1 if report.drifted else 0
+    except DiffError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    return 2

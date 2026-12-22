@@ -1,0 +1,57 @@
+"""Unit tests for spec-diff."""
+
+from __future__ import annotations
+
+import io
+import json
+import sys
+import unittest
+from contextlib import redirect_stdout
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SRC = ROOT / "src"
+if str(SRC) not in sys.path:
+    sys.path.insert(0, str(SRC))
+
+from spec_diff.cli import main
+from spec_diff.core import DiffError, compare_tables, load_table
+
+EXAMPLES = ROOT / "examples"
+
+
+class TestSpecDiff(unittest.TestCase):
+    def test_exact_match_passes(self) -> None:
+        cols, rows = load_table(EXAMPLES / "baseline.csv")
+        report = compare_tables(cols, rows, cols, rows)
+        self.assertFalse(report.drifted)
+        self.assertEqual(report.added_columns, ())
+        self.assertEqual(report.removed_columns, ())
+
+    def test_drift_detection_and_tolerance(self) -> None:
+        b_cols, b_rows = load_table(EXAMPLES / "baseline.csv")
+        c_cols, c_rows = load_table(EXAMPLES / "drifted.csv")
+        strict = compare_tables(b_cols, b_rows, c_cols, c_rows, atol=1e-4, rtol=1e-4)
+        self.assertTrue(strict.drifted)
+        relaxed = compare_tables(b_cols, b_rows, c_cols, c_rows, atol=0.05, rtol=0.05)
+        self.assertFalse(relaxed.drifted)
+
+    def test_cli_formats_and_exit_codes(self) -> None:
+        out = io.StringIO()
+        with redirect_stdout(out):
+            self.assertEqual(main(["compare", str(EXAMPLES / "baseline.csv"), str(EXAMPLES / "drifted.csv"), "--format", "json"]), 1)
+        payload = json.loads(out.getvalue())
+        self.assertTrue(payload["drifted"])
+
+        out = io.StringIO()
+        with redirect_stdout(out):
+            self.assertEqual(main(["compare", str(EXAMPLES / "baseline.csv"), str(EXAMPLES / "baseline.csv"), "--format", "markdown"]), 0)
+        self.assertIn("### spec-diff: MATCH", out.getvalue())
+
+    def test_missing_file_raises(self) -> None:
+        with self.assertRaises(DiffError):
+            load_table(EXAMPLES / "does_not_exist.csv")
+
+
+if __name__ == "__main__":
+    unittest.main()
