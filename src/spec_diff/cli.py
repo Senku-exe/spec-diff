@@ -7,6 +7,7 @@ import json
 import sys
 from typing import Sequence
 
+from . import __version__
 from .core import DiffError, compare_tables, load_table
 from .formatters import format_json, format_markdown, format_table
 
@@ -16,6 +17,7 @@ def build_parser() -> argparse.ArgumentParser:
         prog="spec-diff",
         description="Zero-dependency deterministic CSV/TSV scientific dataset diff & drift checker.",
     )
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
 
     cmp_p = sub.add_parser("compare", help="Compare baseline and candidate CSV/TSV files.")
