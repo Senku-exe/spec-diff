@@ -120,6 +120,13 @@ class TestSpecDiff(unittest.TestCase):
             self.assertEqual(main(["col-count", str(EXAMPLES / "baseline.csv")]), 0)
         self.assertEqual(out.getvalue().strip(), "3")
 
+    def test_version_flag(self) -> None:
+        out = io.StringIO()
+        with self.assertRaises(SystemExit) as ctx, redirect_stdout(out):
+            main(["--version"])
+        self.assertEqual(ctx.exception.code, 0)
+        self.assertIn("spec-diff", out.getvalue())
+
     def test_columns_command(self) -> None:
         out = io.StringIO()
         with redirect_stdout(out):
@@ -161,6 +168,13 @@ class TestSpecDiff(unittest.TestCase):
         with redirect_stdout(out):
             self.assertEqual(main(["col-count", str(EXAMPLES / "baseline.csv")]), 0)
         self.assertEqual(out.getvalue().strip(), "3")
+
+    def test_version_flag(self) -> None:
+        out = io.StringIO()
+        with self.assertRaises(SystemExit) as ctx, redirect_stdout(out):
+            main(["--version"])
+        self.assertEqual(ctx.exception.code, 0)
+        self.assertIn("spec-diff", out.getvalue())
 
 
 if __name__ == "__main__":
