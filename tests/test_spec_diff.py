@@ -110,6 +110,10 @@ class TestSpecDiff(unittest.TestCase):
             self.assertEqual(main(["row-count", str(EXAMPLES / "baseline.csv")]), 0)
         self.assertEqual(out.getvalue().strip(), "4")
 
+    def test_has_column_command(self) -> None:
+        self.assertEqual(main(["has-column", str(EXAMPLES / "baseline.csv"), "intensity"]), 0)
+        self.assertEqual(main(["has-column", str(EXAMPLES / "baseline.csv"), "missing_col"]), 1)
+
     def test_columns_command(self) -> None:
         out = io.StringIO()
         with redirect_stdout(out):
@@ -141,6 +145,10 @@ class TestSpecDiff(unittest.TestCase):
         with redirect_stdout(out):
             self.assertEqual(main(["count-unique", str(EXAMPLES / "baseline.csv"), "label"]), 0)
         self.assertEqual(out.getvalue().strip(), "4")
+
+    def test_has_column_command(self) -> None:
+        self.assertEqual(main(["has-column", str(EXAMPLES / "baseline.csv"), "intensity"]), 0)
+        self.assertEqual(main(["has-column", str(EXAMPLES / "baseline.csv"), "missing_col"]), 1)
 
 
 if __name__ == "__main__":

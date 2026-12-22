@@ -62,6 +62,11 @@ def build_parser() -> argparse.ArgumentParser:
     uniq_p.add_argument("dataset", help="Path to CSV/TSV file.")
     uniq_p.add_argument("column", help="Column name to count unique values for.")
     uniq_p.add_argument("--delimiter", default=None, help="Explicit column delimiter override.")
+
+    hc_p = sub.add_parser("has-column", help="Exit 0 if a column exists in a CSV/TSV dataset, else 1.")
+    hc_p.add_argument("dataset", help="Path to CSV/TSV file.")
+    hc_p.add_argument("column", help="Column name to check.")
+    hc_p.add_argument("--delimiter", default=None, help="Explicit column delimiter override.")
     return parser
 
 
@@ -175,6 +180,10 @@ def main(argv: Sequence[str] | None = None) -> int:
                 raise DiffError(f"Column {args.column!r} not found.")
             print(len({r.get(args.column, "") for r in rows}))
             return 0
+
+        if args.command == "has-column":
+            cols, _ = load_table(args.dataset, delimiter=args.delimiter)
+            return 0 if args.column in cols else 1
     except DiffError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
