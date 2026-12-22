@@ -24,6 +24,7 @@ def build_parser() -> argparse.ArgumentParser:
     cmp_p.add_argument("--rtol", type=float, default=1e-5, help="Relative numeric tolerance (default: 1e-5).")
     cmp_p.add_argument("--delimiter", default=None, help="Explicit column delimiter override.")
     cmp_p.add_argument("--ignore-column", action="append", default=[], help="Ignore specific column name(s).")
+    cmp_p.add_argument("--key", default=None, help="Column name to align/sort rows by before comparing.")
     cmp_p.add_argument("--format", choices=("table", "markdown", "json"), default="table", help="Output format.")
 
     sch_p = sub.add_parser("schema", help="Compare only column headers (schema drift) between two datasets.")
@@ -47,6 +48,11 @@ def main(argv: Sequence[str] | None = None) -> int:
             if ignored:
                 b_cols = [c for c in b_cols if c not in ignored]
                 c_cols = [c for c in c_cols if c not in ignored]
+            if args.key:
+                if args.key not in b_cols or args.key not in c_cols:
+                    raise DiffError(f"Key column {args.key!r} must exist in both datasets.")
+                b_rows = sorted(b_rows, key=lambda r: str(r.get(args.key, "")))
+                c_rows = sorted(c_rows, key=lambda r: str(r.get(args.key, "")))
             report = compare_tables(b_cols, b_rows, c_cols, c_rows, atol=args.atol, rtol=args.rtol)
             if args.format == "markdown":
                 print(format_markdown(report))
