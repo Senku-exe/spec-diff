@@ -1,0 +1,40 @@
+name: "spec-diff Compare"
+description: "Compare baseline and candidate CSV/TSV scientific datasets for numeric and schema drift."
+author: "Senku.exe"
+
+branding:
+  icon: "activity"
+  color: "purple"
+
+inputs:
+  baseline:
+    description: "Path to baseline CSV/TSV file."
+    required: true
+  candidate:
+    description: "Path to candidate CSV/TSV file."
+    required: true
+  atol:
+    description: "Absolute numeric tolerance."
+    required: false
+    default: "1e-6"
+  rtol:
+    description: "Relative numeric tolerance."
+    required: false
+    default: "1e-5"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Install spec-diff
+      shell: bash
+      run: python3 -m pip install "${{ github.action_path }}"
+
+    - name: Run drift check
+      shell: bash
+      env:
+        INPUT_BASELINE: ${{ inputs.baseline }}
+        INPUT_CANDIDATE: ${{ inputs.candidate }}
+        INPUT_ATOL: ${{ inputs.atol }}
+        INPUT_RTOL: ${{ inputs.rtol }}
+      run: |
+        spec-diff compare "$INPUT_BASELINE" "$INPUT_CANDIDATE" --atol "$INPUT_ATOL" --rtol "$INPUT_RTOL" --format markdown
