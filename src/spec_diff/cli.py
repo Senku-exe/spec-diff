@@ -23,6 +23,7 @@ def build_parser() -> argparse.ArgumentParser:
     cmp_p.add_argument("--atol", type=float, default=1e-6, help="Absolute numeric tolerance (default: 1e-6).")
     cmp_p.add_argument("--rtol", type=float, default=1e-5, help="Relative numeric tolerance (default: 1e-5).")
     cmp_p.add_argument("--delimiter", default=None, help="Explicit column delimiter override.")
+    cmp_p.add_argument("--ignore-column", action="append", default=[], help="Ignore specific column name(s).")
     cmp_p.add_argument("--format", choices=("table", "markdown", "json"), default="table", help="Output format.")
 
     sch_p = sub.add_parser("schema", help="Compare only column headers (schema drift) between two datasets.")
@@ -42,6 +43,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.command == "compare":
             b_cols, b_rows = load_table(args.baseline, delimiter=args.delimiter)
             c_cols, c_rows = load_table(args.candidate, delimiter=args.delimiter)
+            ignored = set(args.ignore_column)
+            if ignored:
+                b_cols = [c for c in b_cols if c not in ignored]
+                c_cols = [c for c in c_cols if c not in ignored]
             report = compare_tables(b_cols, b_rows, c_cols, c_rows, atol=args.atol, rtol=args.rtol)
             if args.format == "markdown":
                 print(format_markdown(report))
