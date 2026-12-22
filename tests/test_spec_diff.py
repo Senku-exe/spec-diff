@@ -80,6 +80,21 @@ class TestSpecDiff(unittest.TestCase):
                 0,
             )
 
+    def test_key_row_alignment(self) -> None:
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            rev = Path(tmp) / "reversed.csv"
+            lines = (EXAMPLES / "baseline.csv").read_text(encoding="utf-8").splitlines()
+            rev.write_text("\n".join([lines[0]] + list(reversed(lines[1:]))) + "\n", encoding="utf-8")
+            with redirect_stdout(io.StringIO()):
+                self.assertEqual(main(["compare", str(EXAMPLES / "baseline.csv"), str(rev)]), 1)
+            with redirect_stdout(io.StringIO()):
+                self.assertEqual(
+                    main(["compare", str(EXAMPLES / "baseline.csv"), str(rev), "--key", "wavelength_nm"]),
+                    0,
+                )
+
 
 if __name__ == "__main__":
     unittest.main()
