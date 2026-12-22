@@ -52,6 +52,12 @@ class TestSpecDiff(unittest.TestCase):
         with self.assertRaises(DiffError):
             load_table(EXAMPLES / "does_not_exist.csv")
 
+    def test_schema_command(self) -> None:
+        out = io.StringIO()
+        with redirect_stdout(out):
+            self.assertEqual(main(["schema", str(EXAMPLES / "baseline.csv"), str(EXAMPLES / "drifted.csv")]), 0)
+        self.assertIn("schema matches", out.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()
