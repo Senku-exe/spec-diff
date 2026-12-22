@@ -57,6 +57,10 @@ class TestSpecDiff(unittest.TestCase):
         with redirect_stdout(out):
             self.assertEqual(main(["schema", str(EXAMPLES / "baseline.csv"), str(EXAMPLES / "drifted.csv")]), 0)
         self.assertIn("schema matches", out.getvalue())
+        out_j = io.StringIO()
+        with redirect_stdout(out_j):
+            self.assertEqual(main(["schema", str(EXAMPLES / "baseline.csv"), str(EXAMPLES / "drifted.csv"), "--format", "json"]), 0)
+        self.assertTrue(json.loads(out_j.getvalue())["match"])
 
     def test_stats_command(self) -> None:
         out = io.StringIO()
