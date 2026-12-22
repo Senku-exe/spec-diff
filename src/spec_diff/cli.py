@@ -73,6 +73,11 @@ def build_parser() -> argparse.ArgumentParser:
     cc_p = sub.add_parser("col-count", help="Print the number of columns in a CSV/TSV dataset.")
     cc_p.add_argument("dataset", help="Path to CSV/TSV file.")
     cc_p.add_argument("--delimiter", default=None, help="Explicit column delimiter override.")
+
+    smp_p = sub.add_parser("sample", help="Emit every Kth row of a CSV/TSV dataset as JSON lines.")
+    smp_p.add_argument("dataset", help="Path to CSV/TSV file.")
+    smp_p.add_argument("--step", type=int, default=2, help="Sampling stride (default: 2).")
+    smp_p.add_argument("--delimiter", default=None, help="Explicit column delimiter override.")
     return parser
 
 
@@ -194,6 +199,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.command == "col-count":
             cols, _ = load_table(args.dataset, delimiter=args.delimiter)
             print(len(cols))
+            return 0
+
+        if args.command == "sample":
+            _, rows = load_table(args.dataset, delimiter=args.delimiter)
+            step = max(1, args.step)
+            for row in rows[::step]:
+                print(json.dumps(row, sort_keys=True))
             return 0
     except DiffError as exc:
         print(f"error: {exc}", file=sys.stderr)
